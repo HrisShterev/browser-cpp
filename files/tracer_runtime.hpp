@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TRACER_RUNTIME_HPP
+#define TRACER_RUNTIME_HPP
 #include <iostream>
 #include <vector>
 #include <string>
@@ -104,7 +105,7 @@ public:
         html << R"HTML(
 <div id=")HTML" << uid << R"HTML(" style="font-family: 'Segoe UI', system-ui, sans-serif; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; background: #f8fafc; color: #0f172a; margin-top: 8px;">
   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
-    <div style="font-weight: 700; font-size: 15px; color: #0f766e;">🧠 Визуализация на паметта (C++ Stack & Pointers)</div>
+    <div style="font-weight: 700; font-size: 15px; color: #0f766e;">Визуализация на паметта (C++ Stack & Pointers)</div>
     <div style="display: flex; align-items: center; gap: 6px;">
       <button class="mv-prev" style="padding: 4px 10px; border: 1px solid #94a3b8; border-radius: 4px; background: #fff; cursor: pointer;">◀ Назад</button>
       <span class="mv-step-label" style="font-size: 13px; font-weight: 600; min-width: 110px; text-align: center;">Стъпка 1 / 1</span>
@@ -207,3 +208,5 @@ inline void __trace_step(int line, Args&&... args) {
 #define TRACE_VAR(x) TracerRuntime::make_var(#x, x, &x)
 #define TRACE_PTR(p) TracerRuntime::make_ptr(#p, p, &p)
 #define TRACE_ARR(a, n) TracerRuntime::make_arr(#a, a, n)
+
+#endif

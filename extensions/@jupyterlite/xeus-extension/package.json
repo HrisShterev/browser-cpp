@@ -1,6 +1,6 @@
 {
   "name": "@jupyterlite/xeus-extension",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "JupyterLite loader for Xeus kernels",
   "keywords": [
     "jupyter",
@@ -46,7 +46,7 @@
     "@jupyterlab/logconsole": "^4.5.0",
     "@jupyterlite/apputils": "^0.7 || ^0.8",
     "@jupyterlite/services": "^0.7 || ^0.8",
-    "@jupyterlite/xeus": "^6.0.0",
+    "@jupyterlite/xeus": "^7.0.0",
     "@lumino/coreutils": "^2"
   },
   "devDependencies": {
@@ -87,7 +87,7 @@
       }
     },
     "_build": {
-      "load": "static/remoteEntry.b55ee7d5c6f1e604.js",
+      "load": "static/remoteEntry.1c6f654e7a324545.js",
       "extension": "./extension",
       "style": "./style"
     }
