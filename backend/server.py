@@ -16,6 +16,11 @@ app.add_middleware(
 )
 
 INSTRUMENTER_BIN = os.path.expanduser("~/browser-cpp/cpp_tracer/build/cpp-instrumenter")
+RUNTIME_HEADER_PATH = os.path.expanduser("~/browser-cpp/notebooks/tracer_runtime.hpp")
+
+def get_runtime_header() -> str:
+    with open(RUNTIME_HEADER_PATH, "r", encoding="utf-8") as f:
+        return f.read()
 
 class CodeRequest(BaseModel):
     code: str
@@ -97,7 +102,7 @@ def instrument_code(req: CodeRequest):
                 out_funcs.append(line)
 
         final_code = (
-            '#include "tracer_runtime.hpp"\n'
+            get_runtime_header() + "\n"
             + (includes_code + "\n" if includes_code else "")
             + "\n".join(out_funcs) + "\n"
             + 'TracerRuntime::clear();\n'
