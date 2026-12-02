@@ -27,10 +27,12 @@ class TracerRuntime {
 public:
     static inline std::vector<ExecutionStep> steps;
     static inline std::vector<std::string> call_stack;
+    static inline std::vector<std::pair<int, int>> line_map;
 
     static void clear() {
         steps.clear();
         call_stack.clear();
+        line_map.clear();
     }
 
     static void enter_func(const std::string& name, int line) {
@@ -44,7 +46,14 @@ public:
     static void record_step(int line, const std::vector<VarState>& vars) {
         if (steps.size() >= 1000) return;
         std::string current_func = call_stack.empty() ? "global" : call_stack.back();
-        steps.push_back({line, current_func, vars});
+        int real_line = line;
+        for (const auto& p : line_map) {
+            if (p.first == line) {
+                real_line = p.second;
+                break;
+            }
+        }
+        steps.push_back({real_line, current_func, vars});
     }
 
     template <typename T>
@@ -126,6 +135,23 @@ public:
       const infoDiv = root.querySelector(".mv-info");
       const cardsDiv = root.querySelector(".mv-cards");
 
+      function highlightCellLine(lineNum) {
+        const frame = window.frameElement;
+        const cell = frame ? frame.closest('.jp-Cell') : root.closest('.jp-Cell');
+        if (!cell) return;
+
+        cell.querySelectorAll('.cm-line').forEach(el => {
+          el.style.backgroundColor = '';
+        });
+
+        const cmLines = cell.querySelectorAll('.jp-InputArea-editor .cm-line');
+        const targetIdx = lineNum - 1;
+        if (targetIdx >= 0 && targetIdx < cmLines.length) {
+          cmLines[targetIdx].style.backgroundColor = '#fef08a';
+          cmLines[targetIdx].style.transition = 'background-color 0.2s ease';
+        }
+      }
+
       function render() {
         if (!steps || steps.length === 0) {
           stepLabel.textContent = "Няма записани стъпки";
@@ -163,6 +189,8 @@ public:
             </div>
           `;
         }).join("");
+
+        highlightCellLine(s.line);
       }
 
       prevBtn.onclick = () => { if (idx > 0) { idx--; render(); } };
