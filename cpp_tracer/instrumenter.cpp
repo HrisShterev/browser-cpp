@@ -86,7 +86,7 @@ public:
 
     // 5. След delete или delete[] вмъкваме стъпка, за да се отчете освобождаването в Heap-а
     bool VisitCXXDeleteExpr(CXXDeleteExpr* DE) {
-        if (!Context->getSourceManager().isInMainFile(DE->getBeginLoc()))
+        if (!DE || !Context->getSourceManager().isInMainFile(DE->getBeginLoc()))
             return true;
         insertTraceAfterStmt(DE);
         return true;

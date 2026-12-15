@@ -511,6 +511,16 @@ public:
     }
 };
 
+struct InternalAllocGuard {
+    bool prev;
+    InternalAllocGuard() : prev(TracerRuntime::in_internal_alloc) {
+        TracerRuntime::in_internal_alloc = true;
+    }
+    ~InternalAllocGuard() {
+        TracerRuntime::in_internal_alloc = prev;
+    }
+};
+
 // Глобално прехващане на new / new[] / delete / delete[] за автоматично проследяване на Heap-а
 void* operator new(std::size_t size) {
     if (size == 0) size = 1;
@@ -549,6 +559,8 @@ void operator delete[](void* ptr, std::size_t) noexcept {
 }
 
 inline void show_memory_widget() {
+    TracerRuntime::is_tracking_heap = false;
+    InternalAllocGuard guard;
     nlohmann::json pub_data;
     pub_data["text/html"] = TracerRuntime::render_html();
     xeus::get_interpreter().display_data(
@@ -564,14 +576,17 @@ inline void show_memory_widget() {
 #define __trace_exit_func() TracerRuntime::exit_func()
 
 inline void append_vars(std::vector<VarState>& target, const VarState& single) {
+    InternalAllocGuard guard;
     target.push_back(single);
 }
 inline void append_vars(std::vector<VarState>& target, const std::vector<VarState>& list) {
+    InternalAllocGuard guard;
     target.insert(target.end(), list.begin(), list.end());
 }
 
 template <typename... Args>
 inline void __trace_step(int line, Args&&... args) {
+    InternalAllocGuard guard;
     std::vector<VarState> all_vars;
     (append_vars(all_vars, std::forward<Args>(args)), ...);
     TracerRuntime::record_step(line, all_vars);
