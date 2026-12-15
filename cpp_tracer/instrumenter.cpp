@@ -183,7 +183,7 @@ class TraceFrontendAction : public ASTFrontendAction {
 public:
     void EndSourceFileAction() override {
         SourceManager& SM = TheRewriter.getSourceMgr();
-        llvm::outs() << "#include \"tracer_runtime.hpp\"\n";
+        llvm::outs() << "#include \"/drive/tracer_runtime.hpp\"\n";
         TheRewriter.getEditBuffer(SM.getMainFileID()).write(llvm::outs());
     }
 
