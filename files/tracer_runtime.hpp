@@ -48,11 +48,11 @@ public:
 
     static void clear() {
         in_internal_alloc = true;
+        is_tracking_heap = false;
         steps.clear();
         call_stack.clear();
         line_map.clear();
         current_heap.clear();
-        is_tracking_heap = true;
         in_internal_alloc = false;
     }
 
@@ -97,12 +97,18 @@ public:
     static void enter_func(const std::string& name, int line) {
         in_internal_alloc = true;
         call_stack.push_back(name);
+        is_tracking_heap = true; // Активираме Heap проследяването чак при влизане в потребителска функция
         in_internal_alloc = false;
     }
 
     static void exit_func() {
         in_internal_alloc = true;
-        if (!call_stack.empty()) call_stack.pop_back();
+        if (!call_stack.empty()) {
+            call_stack.pop_back();
+        }
+        if (call_stack.empty()) {
+            is_tracking_heap = false; // Спираме проследяването след изход от последната функция
+        }
         in_internal_alloc = false;
     }
 
@@ -248,6 +254,7 @@ public:
 
     static std::string render_html() {
         is_tracking_heap = false;
+        in_internal_alloc = true;
         std::string uid = "memviz_" + std::to_string(reinterpret_cast<uintptr_t>(&steps)) + "_" + std::to_string(steps.size());
         std::string json_data = to_json();
 
@@ -489,12 +496,17 @@ public:
 
       prevBtn.onclick = () => { if (idx > 0) { idx--; render(); } };
       nextBtn.onclick = () => { if (idx < steps.length - 1) { idx++; render(); } };
-      window.addEventListener("resize", () => drawArrows(steps[idx]));
+      const ro = new ResizeObserver(() => {
+        if (document.body.contains(root)) drawArrows(steps[idx]);
+        else ro.disconnect();
+      });
+      ro.observe(stageDiv);
       render();
     })();
   </script>
 </div>
 )HTML";
+        in_internal_alloc = false;
         return html.str();
     }
 };
