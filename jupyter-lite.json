@@ -2,7 +2,7 @@
   "jupyter-config-data": {
     "appName": "JupyterLite",
     "appUrl": "./lab",
-    "appVersion": "0.8.7",
+    "appVersion": "0.9.0",
     "baseUrl": "./",
     "contentsAllJsonFile": "all.json",
     "defaultKernelName": "python",
@@ -10,7 +10,7 @@
     "federated_extensions": [
       {
         "extension": "./extension",
-        "load": "static/remoteEntry.1c6f654e7a324545.js",
+        "load": "static/remoteEntry.af47210efd25a018.js",
         "name": "@jupyterlite/xeus-extension",
         "style": "./style"
       },
@@ -406,11 +406,11 @@
     "versionInfo": {
       "@jupyter-notebook/application": {
         "label": "Jupyter Notebook",
-        "version": "7.6.4"
+        "version": "7.7.0"
       },
       "@jupyterlab/application": {
         "label": "JupyterLab",
-        "version": "4.6.5"
+        "version": "4.7.0"
       }
     }
   },
