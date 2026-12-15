@@ -167,7 +167,7 @@ public:
         oss << val;
         uintptr_t target_addr = reinterpret_cast<uintptr_t>(addr);
         // Уникален синтетичен ID за самата референция в Stack-а, но points_to сочи към оригиналната променлива
-        VarState vs{name, "ref", oss.str(), target_addr ^ 0x9e3779b9ULL, target_addr};
+        VarState vs{name, "ref", oss.str(), target_addr ^ static_cast<uintptr_t>(0x9e3779b9), target_addr};
         in_internal_alloc = false;
         return vs;
     }
@@ -500,7 +500,7 @@ public:
 };
 
 // Глобално прехващане на new / new[] / delete / delete[] за автоматично проследяване на Heap-а
-inline void* operator new(std::size_t size) {
+void* operator new(std::size_t size) {
     if (size == 0) size = 1;
     void* p = std::malloc(size);
     if (!p) throw std::bad_alloc();
@@ -508,7 +508,7 @@ inline void* operator new(std::size_t size) {
     return p;
 }
 
-inline void* operator new[](std::size_t size) {
+void* operator new[](std::size_t size) {
     if (size == 0) size = 1;
     void* p = std::malloc(size);
     if (!p) throw std::bad_alloc();
@@ -516,22 +516,22 @@ inline void* operator new[](std::size_t size) {
     return p;
 }
 
-inline void operator delete(void* ptr) noexcept {
+void operator delete(void* ptr) noexcept {
     TracerRuntime::on_free(ptr);
     std::free(ptr);
 }
 
-inline void operator delete(void* ptr, std::size_t) noexcept {
+void operator delete(void* ptr, std::size_t) noexcept {
     TracerRuntime::on_free(ptr);
     std::free(ptr);
 }
 
-inline void operator delete[](void* ptr) noexcept {
+void operator delete[](void* ptr) noexcept {
     TracerRuntime::on_free(ptr);
     std::free(ptr);
 }
 
-inline void operator delete[](void* ptr, std::size_t) noexcept {
+void operator delete[](void* ptr, std::size_t) noexcept {
     TracerRuntime::on_free(ptr);
     std::free(ptr);
 }
